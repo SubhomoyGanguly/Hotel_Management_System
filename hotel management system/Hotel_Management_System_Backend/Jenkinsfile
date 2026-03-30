@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JDK-17'       // must match name you set in Manage Jenkins → Tools
+        maven 'Maven'    // must match name you set in Manage Jenkins → Tools
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Cloning repository...'
+                git branch: 'main',
+                    credentialsId: 'github-credentials',
+                    url: 'https://github.com/captainsahil001/Hotel_Management_System_09.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building the project...'
+                bat 'cd "hotel management system\\Hotel_Management_System_Backend" && mvn clean compile -DskipTests'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                echo 'Running JUnit tests...'
+                bat 'cd "hotel management system\\Hotel_Management_System_Backend" && mvn test'
+            }
+            post {
+                always {
+                    junit '**/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+    }
+
+    post {
+        success {
+            echo '✅ All tests passed!'
+        }
+        failure {
+            echo '❌ Some tests failed. Check the test report.'
+        }
+    }
+}
